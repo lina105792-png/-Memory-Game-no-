@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食衣住行・記憶翻翻樂</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入繁體中文清晰字體 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 全域溫馨柔和、高對比護眼樣式 */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FAF3E8; /* 柔和暖米色 */
+            color: #3E2723; /* 深咖啡色高對比文字 */
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 3D 翻牌容器 */
+        .perspective {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner,
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 16px rgba(62, 39, 35, 0.14);
+        }
+
+        /* 卡牌背面（未翻開） */
+        .card-front {
+            background: linear-gradient(145deg, #2E7D32, #1B5E20);
+            color: #FFFFFF;
+            border: 5px solid #F1F8E9;
+        }
+
+        /* 卡牌正面（翻開後） */
+        .card-back {
+            background-color: #FFFFFF;
+            border: 5px solid #D7CCC8;
+            transform: rotateY(180deg);
+        }
+
+        /* 配對成功的卡牌 */
+        .card.matched .card-back {
+            background-color: #E8F5E9;
+            border-color: #2E7D32;
+            box-shadow: 0 0 20px rgba(46, 125, 50, 0.4);
+        }
+
+        /* 柔和彈出動畫 */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            50% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-70px) scale(1.25); opacity: 0; }
+        }
+
+        .celebrate-emoji {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2.8rem;
+            z-index: 60;
+            animation: floatUp 1.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- 頂部簡潔標題列（無任何設定或音效開關） -->
+    <header class="w-full bg-[#EFE5D5] border-b-4 border-[#D7C4A9] shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 sm:py-5 text-center">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-[#3E2723] tracking-wider">
+                🧠 食衣住行・記憶翻翻樂
+            </h1>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- 1. 開始畫面（僅有三句內操作說明與開始按鈕） -->
+        <section id="startScreen" class="space-y-8 animate-pop">
+            <div class="bg-white rounded-3xl p-7 sm:p-10 border-4 border-[#D7C4A9] shadow-xl max-w-2xl mx-auto">
+                <h2 class="text-3xl sm:text-4xl font-black text-[#1B5E20] mb-6 text-center">
+                    📖 操作說明
+                </h2>
+                <!-- 嚴格不超過三句的操作說明 -->
+                <ol class="space-y-5 text-2xl sm:text-3xl font-bold text-[#3E2723] leading-relaxed">
+                    <li class="flex items-start gap-4">
+                        <span class="bg-[#2E7D32] text-white rounded-full w-10 h-10 flex items-center justify-center shrink-0 mt-1 text-xl font-black">1</span>
+                        <span>點擊兩張卡牌將它們翻開。</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <span class="bg-[#2E7D32] text-white rounded-full w-10 h-10 flex items-center justify-center shrink-0 mt-1 text-xl font-black">2</span>
+                        <span>找出圖案相同的「食、衣、住、行」卡牌完成配對。</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <span class="bg-[#2E7D32] text-white rounded-full w-10 h-10 flex items-center justify-center shrink-0 mt-1 text-xl font-black">3</span>
+                        <span>配對全部完成就過關了！</span>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="startGame()" class="w-full sm:w-auto bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-black text-3xl sm:text-4xl px-16 py-6 rounded-3xl border-b-8 border-[#144318] shadow-2xl transition active:translate-y-1 active:border-b-4">
+                    ▶ 開始遊戲
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. 遊戲進行畫面（固定 4x3 共 12 張卡牌） -->
+        <section id="gameScreen" class="hidden space-y-6">
+            <!-- 簡潔大字進度列 -->
+            <div class="bg-white rounded-3xl px-6 py-4 border-4 border-[#D7C4A9] shadow-md flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-2xl sm:text-3xl font-black text-[#3E2723]">
+                <div class="bg-[#E8F5E9] text-[#1B5E20] px-5 py-2 rounded-2xl border-2 border-[#A5D6A7]">
+                    已配對：<span id="matchedCount" class="text-3xl sm:text-4xl text-[#2E7D32]">0</span> / 6 對
+                </div>
+                <div class="bg-[#FFF8E1] text-[#5D4037] px-5 py-2 rounded-2xl border-2 border-[#FFE082]">
+                    翻牌次數：<span id="moveCount" class="text-3xl sm:text-4xl text-[#E65100]">0</span> 次
+                </div>
+            </div>
+
+            <!-- 固定 4x3（平板/電腦）或 3x4（手機）網格 -->
+            <div id="cardGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-5 max-w-4xl mx-auto">
+                <!-- 卡牌由 JavaScript 動態產生 -->
+            </div>
+        </section>
+
+        <!-- 3. 通關祝賀畫面 -->
+        <section id="resultScreen" class="hidden">
+            <div class="bg-white rounded-3xl p-8 sm:p-12 border-4 border-[#2E7D32] shadow-2xl text-center space-y-7 animate-pop max-w-2xl mx-auto">
+                <div class="text-8xl sm:text-9xl">🎉</div>
+                <h2 class="text-4xl sm:text-5xl font-black text-[#1B5E20]">恭喜您過關了！</h2>
+                <p class="text-2xl sm:text-3xl font-bold text-[#3E2723] leading-relaxed">
+                    您真是太厲害了，記憶力一級棒！
+                </p>
+                <div class="bg-[#FAF3E8] rounded-2xl p-6 border-3 border-[#D7C4A9] flex flex-col sm:flex-row justify-center gap-6 text-2xl sm:text-3xl font-black text-[#3E2723]">
+                    <div>完成配對：<span class="text-[#2E7D32]">6 對</span></div>
+                    <div>總翻牌數：<span id="finalMoves" class="text-[#E65100]">12</span> 次</div>
+                </div>
+                <div class="pt-2">
+                    <button onclick="startGame()" class="w-full sm:w-auto bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-black text-3xl sm:text-4xl px-14 py-5 rounded-3xl border-b-8 border-[#144318] shadow-xl transition active:translate-y-1 active:border-b-4">
+                        🔄 再玩一次
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 配對成功鼓勵語浮動提示 -->
+    <div id="encouragementToast" class="hidden fixed inset-x-0 top-20 z-50 flex justify-center px-4 pointer-events-none">
+        <div class="bg-[#2E7D32] text-white border-4 border-white shadow-2xl rounded-3xl px-8 py-5 text-3xl sm:text-4xl font-black text-center animate-pop">
+            <span id="encouragementText">太棒了！記憶力真好！</span>
+        </div>
+    </div>
+
+    <!-- 底部固定備註資訊 -->
+    <footer class="w-full bg-[#EFE5D5] border-t-4 border-[#D7C4A9] mt-8 py-6 px-4">
+        <div class="max-w-4xl mx-auto text-[#3E2723] text-base sm:text-lg font-bold space-y-2 leading-relaxed">
+            <p><span class="text-[#1B5E20] font-black">資料來源：</span>日常食衣住行生活情境圖示（Emoji 標準字型）</p>
+            <p><span class="text-[#1B5E20] font-black">使用工具：</span>HTML5、CSS3、JavaScript、Web Audio API</p>
+            <p><span class="text-[#1B5E20] font-black">用途：</span>專為長輩設計之認知促進與樂齡記憶訓練互動遊戲</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- 固定參數設定（不可調整） ---
+        const TOTAL_PAIRS = 6;       // 固定 6 對（12 張卡牌，4x3 排列）
+        const FLIP_BACK_DELAY = 1500; // 配對錯誤固定停頓 1.5 秒再蓋回
+
+        // 固定精選 6 組涵蓋「食、衣、住、行」的清晰生活卡牌
+        const FIXED_CARDS = [
+            { id: 'food1',    icon: '🍚', label: '白米飯', themeName: '食' },
+            { id: 'food2',    icon: '🍜', label: '熱湯',   themeName: '食' },
+            { id: 'clothes1', icon: '🧥', label: '外套',   themeName: '衣' },
+            { id: 'clothes2', icon: '🧢', label: '帽子',   themeName: '衣' },
+            { id: 'home1',    icon: '🏠', label: '房屋',   themeName: '住' },
+            { id: 'travel1',  icon: '🚌', label: '公車',   themeName: '行' }
+        ];
+
+        // 答對隨機鼓勵語
+        const ENCOURAGEMENTS = [
+            "太棒了！記憶力真好！",
+            "答對囉！繼續加油！",
+            "真厲害，好眼力！",
+            "完全配對成功！太強了！",
+            "拍拍手！表現得非常棒！"
+        ];
+
+        // --- 遊戲狀態變數 ---
+        let audioCtx = null;
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let isLockBoard = false;
+        let toastTimer = null;
+
+        // --- 固定音效系統（Web Audio API，隨互動自動播放） ---
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                // 瀏覽器不支援音訊時靜默略過
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', delay = 0) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(0.01, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + delay + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // 忽略音訊播放錯誤
+            }
+        }
+
+        function playFlipSound() {
+            playTone(392, 0.12, 'triangle', 0); // 溫和翻牌聲
+        }
+
+        function playMatchSound() {
+            // 輕快配對成功音效
+            playTone(523.25, 0.25, 'sine', 0);
+            playTone(659.25, 0.25, 'sine', 0.1);
+            playTone(783.99, 0.4,  'sine', 0.2);
+        }
+
+        function playWinSound() {
+            // 通關慶祝音效
+            playTone(523.25, 0.25, 'sine', 0);
+            playTone(659.25, 0.25, 'sine', 0.15);
+            playTone(783.99, 0.25, 'sine', 0.3);
+            playTone(1046.50, 0.6, 'sine', 0.45);
+        }
+
+        // 洗牌函式
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 開始 / 重新開始遊戲
+        function startGame() {
+            initAudio();
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            isLockBoard = false;
+
+            document.getElementById('matchedCount').textContent = '0';
+            document.getElementById('moveCount').textContent = '0';
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            const grid = document.getElementById('cardGrid');
+            grid.innerHTML = '';
+
+            // 複製成 6 對共 12 張並洗牌
+            const deck = shuffle([...FIXED_CARDS, ...FIXED_CARDS]);
+
+            deck.forEach((item) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'card perspective w-full aspect-[4/5] sm:aspect-square focus:outline-none';
+                card.dataset.id = item.id;
+                card.setAttribute('aria-label', '翻開卡牌');
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <span class="text-5xl sm:text-6xl font-black opacity-95">？</span>
+                            <span class="text-base sm:text-lg font-bold mt-2 opacity-95">點我翻開</span>
+                        </div>
+                        <div class="card-back">
+                            <span class="text-sm sm:text-base font-black text-[#1B5E20] bg-[#E8F5E9] px-3 py-0.5 rounded-full mb-1">${item.themeName}</span>
+                            <span class="text-5xl sm:text-7xl leading-none mb-2">${item.icon}</span>
+                            <span class="text-xl sm:text-3xl font-black text-[#3E2723]">${item.label}</span>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => handleCardClick(card));
+                grid.appendChild(card);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 點擊卡牌處理
+        function handleCardClick(card) {
+            if (isLockBoard) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            playFlipSound();
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moveCount').textContent = moves;
+                checkForMatch();
+            }
+        }
+
+        // 檢查是否配對成功
+        function checkForMatch() {
+            isLockBoard = true;
+            const [card1, card2] = flippedCards;
+            const isMatch = card1.dataset.id === card2.dataset.id;
+
+            if (isMatch) {
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    matchedPairs++;
+                    document.getElementById('matchedCount').textContent = matchedPairs;
+
+                    playMatchSound();
+                    showEncouragement();
+                    spawnCelebrationEmojis();
+
+                    flippedCards = [];
+                    isLockBoard = false;
+
+                    if (matchedPairs === TOTAL_PAIRS) {
+                        setTimeout(showWinScreen, 900);
+                    }
+                }, 300);
+            } else {
+                // 固定停頓 1.5 秒後再自動蓋回
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                    isLockBoard = false;
+                }, FLIP_BACK_DELAY);
+            }
+        }
+
+        // 顯示隨機大字鼓勵語
+        function showEncouragement() {
+            const toast = document.getElementById('encouragementToast');
+            const textEl = document.getElementById('encouragementText');
+            const msg = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+            textEl.textContent = `🌟 ${msg}`;
+
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 1800);
+        }
+
+        // 柔和慶祝飄浮圖示
+        function spawnCelebrationEmojis() {
+            const emojis = ['⭐', '🎉', '👏', '✨', '❤️'];
+            for (let i = 0; i < 6; i++) {
+                const el = document.createElement('div');
+                el.className = 'celebrate-emoji';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = (20 + Math.random() * 60) + 'vw';
+                el.style.top = (40 + Math.random() * 30) + 'vh';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1300);
+            }
+        }
+
+        // 顯示通關祝賀畫面
+        function showWinScreen() {
+            playWinSound();
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            document.getElementById('finalMoves').textContent = moves;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
